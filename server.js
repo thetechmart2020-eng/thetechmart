@@ -631,8 +631,14 @@ app.post('/api/admin/login', asyncRoute(async (req, res) => {
     return res.status(429).json({ error: 'Too many failed attempts. Please wait 15 minutes and try again.' });
   }
   const cfg = await db.getConfig();
-  if (typeof password === 'string' && cfg.adminPassword && SEC.safeEqual(password, cfg.adminPassword)) {
+  if (SEC.verifyPassword(password, cfg.adminPassword)) {
     adminLoginFails.clear(req.ip);
+    // One-time upgrade: replace a legacy plain-text password with a hash, using the password
+    // just typed. If the write fails the sign-in still works and the upgrade retries next time.
+    if (!SEC.isHashed(cfg.adminPassword)) {
+      try { await db.upgradeAdminPassword(cfg.adminPassword, SEC.hashPassword(password)); }
+      catch (err) { console.warn('[admin] password upgrade not saved:', err.message); }
+    }
     setAdminCookie(res);
     return res.json({ ok: true });
   }
@@ -1052,11 +1058,18 @@ app.get('/api/admin/analytics', requireAdmin, asyncRoute(async (req, res) => {
 
 app.get('/api/admin/config', requireAdmin, asyncRoute(async (req, res) => {
   const cfg = await db.getConfig();
-  res.json({ ...cfg, paymentProviders: payments.listProviders(cfg.paymentSettings) });
+  const { adminPassword, ...safe } = cfg;   // the password (or its hash) is never sent to the browser
+  res.json({ ...safe, passwordIsSet: !!adminPassword, paymentProviders: payments.listProviders(cfg.paymentSettings) });
 }));
 
 app.put('/api/admin/config', requireAdmin, asyncRoute(async (req, res) => {
-  res.json(await db.updateConfig(req.body));
+  const { adminPassword: _ignored, newAdminPassword, ...patch } = req.body || {};
+  if (typeof newAdminPassword === 'string' && newAdminPassword.length > 0) {
+    if (newAdminPassword.length < 10) return res.status(400).json({ error: 'The new password must be at least 10 characters.' });
+    patch.adminPassword = SEC.hashPassword(newAdminPassword);
+  }
+  const { adminPassword, ...safe } = await db.updateConfig(patch);
+  res.json(safe);
 }));
 
 // Toggle a single payment gateway on/off (the checkbox in Admin > Settings). Turning
@@ -1068,7 +1081,8 @@ app.put('/api/admin/config/payments/:key', requireAdmin, asyncRoute(async (req, 
   const cfg = await db.getConfig();
   const nextSettings = { ...cfg.paymentSettings, [key]: { enabled: !!req.body.enabled } };
   const updated = await db.updateConfig({ paymentSettings: nextSettings });
-  res.json({ ...updated, paymentProviders: payments.listProviders(updated.paymentSettings) });
+  const { adminPassword: _pw, ...updatedSafe } = updated;
+  res.json({ ...updatedSafe, paymentProviders: payments.listProviders(updated.paymentSettings) });
 }));
 
 // ================= PAGES =================
