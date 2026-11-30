@@ -207,7 +207,7 @@
     var wa = waLink('Hi TheTechMart, I am interested in the ' + deviceName(p) + ' (' + money(p.price) + '). Is it still available?');
     return '<article class="card">' +
       '<a class="card-media" href="' + href + '" tabindex="-1" aria-hidden="true">' + media(p, opts.eager) +
-        (p.deal && opts.flag !== false ? '<span class="card-flag badge badge-deal' + (p.bn ? ' badge-bn' : '') + '">' + (p.bn ? 'Black Friday deal' : 'October deal') + '</span>' : '') + '</a>' +
+        (p.deal && opts.flag !== false ? '<span class="card-flag badge badge-deal' + (p.bn ? ' badge-bn' : '') + '">' + (p.bn ? 'Black Friday deal' : 'December deal') + '</span>' : '') + '</a>' +
       '<div class="card-body">' +
         '<a class="card-title" href="' + href + '">' + esc(p.brand + ' ' + p.model) + '</a>' +
         '<div class="card-sub">' + esc([p.storage, p.color].filter(Boolean).join(' · ')) + '</div>' +
