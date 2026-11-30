@@ -16,6 +16,7 @@ const V = require('./lib/validate');
 const R = require('./lib/referral');
 const mail = require('./lib/mailer');
 const BN = require('./lib/blackNovember');
+const SEC = require('./lib/security');
 
 // Flat Courier Guy delivery fee in rand. Collection is R0. This is the ONE place the fee is set:
 // checkout, the saved order, the WhatsApp/email message, the Yoco amount and the site text all use it.
@@ -29,6 +30,13 @@ const PORT = process.env.PORT || 3000;
 // Behind Vercel's proxy: lets req.protocol be 'https' (needed for correct share links,
 // canonical URLs and the sitemap).
 app.set('trust proxy', true);
+app.disable('x-powered-by');
+app.use(SEC.securityHeaders);
+
+// Abuse limits on public forms (per IP, generous for real customers).
+const formLimit = () => SEC.rateLimit({ max: 15, windowMs: 10 * 60 * 1000 });
+const uploadLimit = () => SEC.rateLimit({ max: 6, windowMs: 10 * 60 * 1000 });
+const adminLoginFails = SEC.failureLimiter({ max: 10, windowMs: 15 * 60 * 1000 });
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -290,7 +298,7 @@ const MSG_PHONE = 'Please enter a valid South African number, like 082 123 4567 
 const MSG_EMAIL = 'Please enter a valid email address, like name@example.com.';
 const CONDITIONS = ['Like new', 'Good', 'Fair', 'Damaged / for parts'];
 
-app.post('/api/offers', asyncRoute(async (req, res) => {
+app.post('/api/offers', formLimit(), asyncRoute(async (req, res) => {
   const product = await db.getProduct(req.body.productId);
   if (!product) return res.status(404).json({ error: 'Product not found' });
   const fields = {};
@@ -337,7 +345,7 @@ function tradeinPhotos(req, res, next) {
   });
 }
 
-app.post('/api/tradeins', tradeinPhotos, asyncRoute(async (req, res) => {
+app.post('/api/tradeins', uploadLimit(), tradeinPhotos, asyncRoute(async (req, res) => {
   const fields = {};
   const brand = V.oneLine(req.body.brand, 60), model = V.oneLine(req.body.model, 80), storage = V.oneLine(req.body.storage, 30);
   if (brand.length < 2) fields.brand = 'Please enter the brand, for example Apple.';
@@ -389,7 +397,7 @@ app.post('/api/tradeins', tradeinPhotos, asyncRoute(async (req, res) => {
 // "manual"), the order is created as pending and the customer is handed off to
 // WhatsApp or email to confirm payment/delivery — same conversational flow the
 // business already runs on WhatsApp today.
-app.post('/api/checkout', asyncRoute(async (req, res) => {
+app.post('/api/checkout', formLimit(), asyncRoute(async (req, res) => {
   const { productId, fulfillmentMethod, paymentMethod, paymentPreference } = req.body;
 
   const product = await db.getProduct(productId);
@@ -500,7 +508,7 @@ app.post('/api/checkout', asyncRoute(async (req, res) => {
 // A meetup is booked at least 2 days ahead so the device can be released from the warehouse and
 // sent to our sales agent. The request is saved as an order lead (source 'meetup'), then handed to
 // WhatsApp (or email) with the details filled in.
-app.post('/api/meetups', asyncRoute(async (req, res) => {
+app.post('/api/meetups', formLimit(), asyncRoute(async (req, res) => {
   const product = await db.getProduct(req.body.productId);
   const fields = {};
   if (!product || !product.active) fields.productId = 'Please choose the device you would like to see.';
@@ -590,7 +598,7 @@ app.get('/track', (req, res) => {
 // ================= REFERRALS =================
 // Anyone can get a personal link. It only tags leads: nothing is paid automatically. The owner
 // confirms a sale in admin (payment received and cleared) and pays the referrer 48 hours later.
-app.post('/api/referrers', asyncRoute(async (req, res) => {
+app.post('/api/referrers', formLimit(), asyncRoute(async (req, res) => {
   if (String(req.body.website || '').trim()) return res.json({ ok: true });   // hidden field: bots fill it in, people do not
   const fields = {};
   const name = V.oneLine(req.body.name, 60); if (name.length < 2) fields.name = MSG_NAME;
@@ -619,11 +627,16 @@ app.get('/api/orders/:id', asyncRoute(async (req, res) => {
 
 app.post('/api/admin/login', asyncRoute(async (req, res) => {
   const { password } = req.body;
+  if (adminLoginFails.blocked(req.ip)) {
+    return res.status(429).json({ error: 'Too many failed attempts. Please wait 15 minutes and try again.' });
+  }
   const cfg = await db.getConfig();
-  if (password === cfg.adminPassword) {
+  if (typeof password === 'string' && cfg.adminPassword && SEC.safeEqual(password, cfg.adminPassword)) {
+    adminLoginFails.clear(req.ip);
     setAdminCookie(res);
     return res.json({ ok: true });
   }
+  adminLoginFails.fail(req.ip);
   res.status(401).json({ error: 'Incorrect password' });
 }));
 
