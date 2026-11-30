@@ -154,7 +154,7 @@
         </div>
         <div class="field">
           <label>Admin password</label>
-          <input type="text" id="s-password">
+          <input type="password" id="s-password" autocomplete="new-password">
         </div>
         <button class="btn btn-primary" onclick="saveSettings()">Save settings</button>
       </div>
@@ -688,7 +688,8 @@ async function loadSettings() {
   document.getElementById('s-storename').value = cfg.storeName;
   document.getElementById('s-whatsapp').value = cfg.whatsappNumber;
   document.getElementById('s-email').value = cfg.contactEmail || '';
-  document.getElementById('s-password').value = cfg.adminPassword;
+  document.getElementById('s-password').value = '';
+  document.getElementById('s-password').placeholder = cfg.passwordIsSet ? 'Leave blank to keep the current password' : 'Set a password (10+ characters)';
   renderPaymentProviders(cfg.paymentProviders || []);
 }
 async function saveSettings() {
@@ -696,7 +697,7 @@ async function saveSettings() {
     storeName: document.getElementById('s-storename').value,
     whatsappNumber: document.getElementById('s-whatsapp').value,
     contactEmail: document.getElementById('s-email').value,
-    adminPassword: document.getElementById('s-password').value
+    newAdminPassword: document.getElementById('s-password').value
   }});
   toast('Settings saved');
 }

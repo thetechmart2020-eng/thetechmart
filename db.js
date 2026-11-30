@@ -81,6 +81,16 @@ async function updateConfig(patch) {
   return configOut(data);
 }
 
+// Compare-and-swap used by the one-time plaintext -> hash upgrade: only writes if the stored
+// value is still exactly what the login just verified, so it can never overwrite a password
+// the owner changed in the meantime. Returns true when the row was updated.
+async function upgradeAdminPassword(expectedStored, newHash) {
+  const { data, error } = await supabase.from('config').update({ admin_password: newHash })
+    .eq('id', 1).eq('admin_password', expectedStored).select('id');
+  check(error);
+  return Array.isArray(data) && data.length === 1;
+}
+
 // ---------- products ----------
 async function listProducts({ activeOnly } = {}) {
   let q = supabase.from('products').select('*').order('created_at', { ascending: false });
@@ -396,7 +406,7 @@ async function getAnalyticsSummary() {
 }
 
 module.exports = {
-  getConfig, updateConfig,
+  getConfig, updateConfig, upgradeAdminPassword,
   listProducts, getProduct, insertProduct, updateProduct, deleteProduct, syncProductsFromRows,
   addOffer, getOffer, listOffers, updateOfferStatus, updateOfferDocs, acceptOffer,
   addTradein, listTradeins, updateTradeinStatus, acceptTradein,
