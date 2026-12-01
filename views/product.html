@@ -85,10 +85,11 @@
 
   function render(p, similar) {
     product = p;
-    var name = T.deviceName(p), sold = T.isSold(p), g = T.gradeBadge(p), st = T.stockLine(p);
+    var name = T.deviceName(p), sold = T.isSold(p), g = T.gradeBadge(p), st = T.stockLine(p), pre = T.isPreorder(p);
     var gallery = ((p.images && p.images.length) ? p.images : (p.imageUrl ? [p.imageUrl] : [])).filter(Boolean);
     var thumbs0 = (p.thumbs && p.thumbs.length === gallery.length) ? p.thumbs : gallery;
     var wa = T.waLink('Hi TheTechMart, I am interested in the ' + name + ' (' + T.money(p.price) + '). Is it available?');
+    var waPre = T.waLink('Hi TheTechMart, I would like to start a pre-order for the ' + name + ' (' + T.money(p.price) + ').');
     var ask = T.waLink('Hi TheTechMart, I have a question about the ' + name + '.');
     $('crumb-cat').textContent = p.category || 'Phones';
     document.title = name + ' ' + T.money(p.price) + ' | TheTechMart';
@@ -117,7 +118,9 @@
           line('tag', 'Not quite the right price? Make an offer.') +
           line('check', 'Prefer to see it first? <a class="link-arrow" href="/meetup?id=' + encodeURIComponent(p.id) + '">Book a meetup</a> (weekends only, R200, 2 days\' notice).') +
         '</ul>' +
-        '<div class="pd-actions">' + (sold
+        '<div class="pd-actions">' + (pre
+          ? '<a class="btn btn-primary" data-wa data-custom data-product="' + p.id + '" href="' + waPre + '" target="_blank" rel="noopener">WhatsApp to start your pre-order</a>'
+          : sold
           ? '<a class="btn btn-primary" data-wa data-custom data-product="' + p.id + '" href="' + wa + '" target="_blank" rel="noopener">WhatsApp to ask about restock</a>'
           : '<a class="btn btn-primary" data-buy data-product="' + p.id + '" href="/checkout?id=' + encodeURIComponent(p.id) + '">Buy now</a>' +
             '<button class="btn btn-ghost" type="button" id="offer-open-btn">Let\'s negotiate</button>' +
@@ -128,8 +131,8 @@
 
     // sticky bar
     $('bar').hidden = false;
-    $('bar-wa').href = sold ? ask : wa; $('bar-wa').dataset.product = p.id;
-    if (sold) { $('bar').classList.add('single'); $('bar-buy').hidden = true; }
+    $('bar-wa').href = pre ? waPre : (sold ? ask : wa); $('bar-wa').dataset.product = p.id;
+    if (sold || pre) { $('bar').classList.add('single'); $('bar-buy').hidden = true; }
     else { $('bar-buy').href = '/checkout?id=' + encodeURIComponent(p.id); $('bar-buy').dataset.product = p.id; }
 
     document.querySelectorAll('.thumbs button').forEach(function (b) {
@@ -145,7 +148,7 @@
       $('similar').innerHTML = similar.map(function (s) { return T.card(s); }).join('');
     }
     T.track('product_view', { productId: p.id });
-    if (location.hash === '#offer' && !sold) openOffer();
+    if (location.hash === '#offer' && !sold && !pre) openOffer();
   }
 
   function notFound() {
