@@ -159,7 +159,12 @@
   var DELIVERY_FEE = (cfg && cfg.deliveryFee != null) ? cfg.deliveryFee : 100;
   var MEETUP_FEE = (cfg && cfg.meetupFee != null) ? cfg.meetupFee : 200;
   function isSold(p) { return !!p.sold || Number(p.stock) < 1; }
+  // Consoles are pre-order only (owner decision, 2026-12-01): they stay listed with their price,
+  // but buying starts on WhatsApp instead of checkout. To sell a console from stock again,
+  // move it out of the Consoles category, or remove this rule and redeploy.
+  function isPreorder(p) { return String(p.category || '') === 'Consoles'; }
   function stockLine(p) {
+    if (isPreorder(p)) return { cls: 'pre', text: 'Pre-order only' };
     var n = Number(p.stock);
     if (n < 1) return { cls: 'out', text: 'Sold out' };
     if (n <= 2) return { cls: 'low', text: 'Only ' + n + ' left' };   // shown only when true
@@ -202,9 +207,10 @@
   // ---- the product card, identical everywhere ----
   function card(p, opts) {
     opts = opts || {};
-    var g = gradeBadge(p), sold = isSold(p), st = stockLine(p);
+    var g = gradeBadge(p), sold = isSold(p), st = stockLine(p), pre = isPreorder(p);
     var href = '/product?id=' + encodeURIComponent(p.id);
     var wa = waLink('Hi TheTechMart, I am interested in the ' + deviceName(p) + ' (' + money(p.price) + '). Is it still available?');
+    var waPre = waLink('Hi TheTechMart, I would like to start a pre-order for the ' + deviceName(p) + ' (' + money(p.price) + ').');
     return '<article class="card">' +
       '<a class="card-media" href="' + href + '" tabindex="-1" aria-hidden="true">' + media(p, opts.eager) +
         (p.deal && opts.flag !== false ? '<span class="card-flag badge badge-deal' + (p.bn ? ' badge-bn' : '') + '">' + (p.bn ? 'Black Friday deal' : 'December deal') + '</span>' : '') + '</a>' +
@@ -215,7 +221,9 @@
         '<div class="stock ' + st.cls + '">' + st.text + '</div>' +
         '<div class="card-price">' + money(p.price) + '</div>' +
         '<div class="card-actions">' +
-          (sold
+          (pre
+            ? '<a class="btn btn-primary" data-wa data-custom data-product="' + esc(p.id) + '" href="' + waPre + '" target="_blank" rel="noopener">WhatsApp to start your pre-order</a>'
+            : sold
             ? '<a class="btn btn-ghost" data-wa data-product="' + esc(p.id) + '" href="' + wa + '" target="_blank" rel="noopener">Ask on WhatsApp</a>'
             : '<a class="btn btn-primary" data-buy data-product="' + esc(p.id) + '" href="/checkout?id=' + encodeURIComponent(p.id) + '">Buy now</a>' +
               '<a class="btn btn-ghost" href="' + href + '#offer">Let\'s negotiate</a>') +
@@ -279,6 +287,6 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', consentInit); else consentInit();
 
   window.TTM = { boot: boot, cfg: cfg, esc: esc, money: money, waLink: waLink, track: track, api: api, toast: toast, I: I, CATS: CATS,
-    gradeBadge: gradeBadge, warrantyBadge: warrantyBadge, isSold: isSold, stockLine: stockLine, media: media, card: card,
+    gradeBadge: gradeBadge, warrantyBadge: warrantyBadge, isSold: isSold, isPreorder: isPreorder, stockLine: stockLine, media: media, card: card,
     skeletons: skeletons, deviceName: deviceName, deliveryFee: DELIVERY_FEE, meetupFee: MEETUP_FEE, fv: fv };
 })();
