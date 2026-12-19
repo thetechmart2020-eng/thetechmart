@@ -14,6 +14,8 @@
 <meta name="theme-color" content="#101313">
 <!--ROBOTS-->
 <link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="preconnect" href="https://qwsdjlajdwbjucumdlju.supabase.co" crossorigin>
+<link rel="dns-prefetch" href="https://qwsdjlajdwbjucumdlju.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" media="print" onload="this.media='all'">
@@ -267,7 +269,7 @@
       var p = items[0];
       var img = (p.images && p.images[0]) || p.imageUrl || '';
       return '<a class="strip-card" href="/?category=' + encodeURIComponent(d.cat) + '#shop">' +
-        '<span class="strip-ph">' + (img ? '<img src="' + T.esc(img) + '" alt="' + T.esc(p.brand + ' ' + p.model) + '" loading="lazy">' : '') + '</span>' +
+        '<span class="strip-ph">' + (img ? '<img src="' + T.esc(img) + '" alt="' + T.esc(p.brand + ' ' + p.model) + '" loading="eager" decoding="async">' : '') + '</span>' +
         '<span class="strip-lbl">' + d.label + ' from ' + T.money(p.price) + '</span></a>';
     }).join('');
     if (cards) { strip.innerHTML = cards; strip.hidden = false; }
@@ -319,7 +321,7 @@
     document.querySelectorAll('.cat').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.cat === cat ? 'true' : 'false'); });
     $('shop-title').textContent = cat ? cat : 'All devices';
     $('shop-count').textContent = list.length + (list.length === 1 ? ' device' : ' devices');
-    $('shop-grid').innerHTML = list.length ? list.slice(0, shown).map(function (p, i) { return T.card(p, { eager: i < 4 && !dealIds.length }); }).join('')
+    $('shop-grid').innerHTML = list.length ? list.slice(0, shown).map(function (p, i) { return T.card(p, { eager: i < 4 }); }).join('')
       : '<div class="empty" style="grid-column:1/-1">Nothing matches that search. <a class="link-arrow" data-wa href="https://wa.me/27716623565">Ask us on WhatsApp</a> and we will source it.</div>';
     $('more').hidden = list.length <= shown;
   }
