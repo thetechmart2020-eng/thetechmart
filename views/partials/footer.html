@@ -29,3 +29,33 @@
     <p class="copy">&copy; TheTechMart (Pty) Ltd. All prices in South African Rand (ZAR). <a href="/photo-credits">Photo credits</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
   </div>
 </footer>
+
+<!-- TheTechMart assistant: the site chat bubble. Rules and storage live in lib/chat.js. -->
+<link rel="stylesheet" href="/css/chat-widget.css">
+<div class="ttm-chat" id="ttmChat" data-open="false" data-wa="27716623565"
+     data-chips="Price of a device|Do you deliver to me?|Warranty|Talk to Thulani">
+  <div class="ttm-chat__panel" role="dialog" aria-label="TheTechMart assistant">
+    <header class="ttm-chat__head">
+      <div class="ttm-chat__id">
+        <span class="ttm-chat__avatar" aria-hidden="true"></span>
+        <div><strong>TheTechMart</strong><span>Prices, delivery, warranty</span></div>
+      </div>
+      <div class="ttm-chat__head-actions">
+        <button type="button" class="ttm-chat__human" data-ttm-human>Talk to Thulani</button>
+        <button type="button" class="ttm-chat__close" data-ttm-close aria-label="Close chat">&times;</button>
+      </div>
+    </header>
+    <div class="ttm-chat__log" data-ttm-log aria-live="polite"></div>
+    <form class="ttm-chat__form" data-ttm-form>
+      <input data-ttm-input type="text" autocomplete="off" maxlength="600"
+             placeholder="Ask about a device or price" aria-label="Your message">
+      <button type="submit" data-ttm-send>Send</button>
+    </form>
+  </div>
+  <button type="button" class="ttm-chat__bubble" data-ttm-open aria-label="Chat with TheTechMart">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 9 9 0 0 1-3.6-.7L3 21l1.9-5.1a8 8 0 0 1-1-3.9A8.4 8.4 0 0 1 12.4 3.2 8.4 8.4 0 0 1 21 11.5z"/></svg>
+    <span class="ttm-chat__dot" aria-hidden="true"></span>
+  </button>
+</div>
+<script src="/js/chat-widget.js" defer></script>
+
