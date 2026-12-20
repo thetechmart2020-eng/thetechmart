@@ -66,7 +66,7 @@
           <p class="eyebrow">Daily tech bidding</p>
           <h2>Join our bidding group</h2>
           <p class="bid-copy">Two to six devices go up for bidding every day, announced at 8AM. Bids run 8AM to 5PM, every new bid must be at least R50 higher than the last, and the highest bid on each device at 5PM wins. Bidding happens in the WhatsApp group.</p>
-          <p class="bid-today"><span class="bid-dot" aria-hidden="true"></span><span class="bid-today-text"><span class="bid-lbl">Today:</span> <strong>iPhone XR 64GB</strong>, <strong>iPhone 11 64GB</strong>, <strong>PS4 Slim 500GB</strong>, <strong>iPhone 13 128GB</strong> <span class="bid-and">and</span> <strong>iPhone 17 Pro 256GB</strong>, <span class="bid-until">bidding now until 5PM</span></span></p>
+          <p class="bid-today" data-bid-date="2026-12-19"><span class="bid-dot" aria-hidden="true"></span><span class="bid-today-text"><span class="bid-lbl">Today:</span> <strong>iPhone XR 64GB</strong>, <strong>iPhone 11 64GB</strong>, <strong>PS4 Slim 500GB</strong>, <strong>iPhone 13 128GB</strong> <span class="bid-and">and</span> <strong>iPhone 17 Pro 256GB</strong>, <span class="bid-until">bidding now until 5PM</span></span></p>
           <ul class="bid-starts" aria-label="Today's starting bids">
             <li><span class="bid-dev">iPhone XR 64GB</span><span class="bid-price">Start R3,200</span></li>
             <li><span class="bid-dev">iPhone 11 64GB</span><span class="bid-price">Start R4,100</span></li>
@@ -74,6 +74,7 @@
             <li><span class="bid-dev">iPhone 13 128GB</span><span class="bid-price">Start R6,100</span></li>
             <li><span class="bid-dev">iPhone 17 Pro 256GB</span><span class="bid-price">Start R21,500</span></li>
           </ul>
+          <p class="bid-closed" style="display:none"><span class="bid-lbl">Bidding:</span> closed today. <span class="bid-closed-next">Next round opens Monday at 8AM.</span></p>
           <a class="btn btn-primary bid-btn" href="https://chat.whatsapp.com/JErgCoFRn2d2Oxak6n3wIZ" target="_blank" rel="noopener">Join our bidding group</a>
         </div>
         <div class="bid-teaser">
@@ -82,7 +83,32 @@
         </div>
       </div>
     </div>
-  </section>
+  
+    <script>
+    (function(){
+      var p=document.querySelector(".bid-today");
+      if(!p) return;
+      var set=p.getAttribute("data-bid-date");
+      if(!set) return;
+      var jhb=new Date(new Date().toLocaleString("en-US",{timeZone:"Africa/Johannesburg"}));
+      var pad=function(n){return String(n).padStart(2,"0")};
+      var today=jhb.getFullYear()+"-"+pad(jhb.getMonth()+1)+"-"+pad(jhb.getDate());
+      if(set===today) return;
+      var list=document.querySelector(".bid-starts");
+      var closed=document.querySelector(".bid-closed");
+      p.style.display="none";
+      if(list) list.style.display="none";
+      if(closed){
+        var d=new Date(jhb.getTime());
+        do { d.setDate(d.getDate()+1); } while (d.getDay()===0);
+        var names=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+        var nxt=closed.querySelector(".bid-closed-next");
+        if(nxt) nxt.textContent="Next round opens "+names[d.getDay()]+" at 8AM.";
+        closed.style.display="";
+      }
+    })();
+    </script>
+</section>
 
   <!-- 3. THIS WEEK'S OFFERS (picked from the live catalogue by lib/deals.js; hides itself if none match) -->
   <section class="section" id="deals" hidden>
