@@ -18,7 +18,7 @@
   var humanBtn = root.querySelector('[data-ttm-human]');
 
   var WA_NUMBER = root.getAttribute('data-wa') || '27716623565';
-  var CHIPS = (root.getAttribute('data-chips') || 'Price of a device|Do you deliver to me?|Warranty|Talk to Thulani')
+  var CHIPS = (root.getAttribute('data-chips') || 'Find a phone|Sell or trade in|Delivery, warranty and payment|Talk to a person')
     .split('|').map(function (s) { return s.trim(); }).filter(Boolean);
 
   var sessionId = sessionStorage.getItem('ttmChatSession');
@@ -71,7 +71,7 @@
   function handOver(summary) {
     if (handedOver) return;
     handedOver = true;
-    addMessage('note', 'Thulani has this. He will reply on WhatsApp.');
+    addMessage('note', 'Our sales agent has this. He will reply on WhatsApp.');
     var a = el('a', 'ttm-chat__cta', 'Continue on WhatsApp');
     a.href = whatsappUrl(summary);
     a.target = '_blank';
@@ -79,7 +79,7 @@
     log.appendChild(a);
     input.disabled = true;
     sendBtn.disabled = true;
-    input.placeholder = 'This chat is with Thulani now';
+    input.placeholder = 'This chat is with our sales agent now';
     scrollDown();
     fetch('/api/chat', {
       method: 'POST',
@@ -125,7 +125,7 @@
     if (!started) {
       started = true;
       addMessage('bot', root.getAttribute('data-greeting') ||
-        'Hi, I am TheTechMart\u2019s assistant. Ask me about any device, price, warranty or delivery. If you would rather talk to Thulani, tap Talk to Thulani.');
+        'Hi, I am TheTechMart\u2019s assistant. Ask me about any device, price, warranty or delivery. If you would rather talk to a person, tap Talk to a person.');
       addChips(CHIPS);
       fetch('/api/chat', {
         method: 'POST',
