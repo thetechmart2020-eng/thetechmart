@@ -131,7 +131,7 @@
     if (!started) {
       started = true;
       addMessage('bot', root.getAttribute('data-greeting') ||
-        'Hi! I can answer questions about prices, delivery, warranty, trade-ins and bidding. What are you after?');
+        "Hi, I'm Tumi, TheTechMart's assistant. I can help with prices, delivery, warranty, trade-ins and bidding. What do you need?");
       addChips(CHIPS);
       fetch('/api/chat', {
         method: 'POST',
