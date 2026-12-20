@@ -107,6 +107,12 @@
     }).then(function (data) {
       typing.remove();
       addMessage('bot', data.reply);
+      if (data.link && data.link.href) {
+        var la = el('a', 'ttm-chat__cta', data.link.label + ' \u2192');
+        la.href = data.link.href;
+        log.appendChild(la);
+        scrollDown();
+      }
       if (data.handover) handOver(data.summary || '');
       else if (data.quickReplies && data.quickReplies.length) addChips(data.quickReplies);
     }).catch(function () {
@@ -125,7 +131,7 @@
     if (!started) {
       started = true;
       addMessage('bot', root.getAttribute('data-greeting') ||
-        'Hi, I am TheTechMart\u2019s assistant. Ask me about any device, price, warranty or delivery. If you would rather talk to a person, tap Talk to a person.');
+        'Hi! I can answer questions about prices, delivery, warranty, trade-ins and bidding. What are you after?');
       addChips(CHIPS);
       fetch('/api/chat', {
         method: 'POST',
