@@ -17,7 +17,6 @@ const R = require('./lib/referral');
 const mail = require('./lib/mailer');
 const BN = require('./lib/blackNovember');
 const SEC = require('./lib/security');
-const CHAT = require('./lib/chat');
 
 // Flat Courier Guy delivery fee in rand. Collection is R0. This is the ONE place the fee is set:
 // checkout, the saved order, the WhatsApp/email message, the Yoco amount and the site text all use it.
@@ -240,21 +239,6 @@ app.get('/api/config', asyncRoute(async (req, res) => {
     contactEmail: cfg.contactEmail,
     paymentProviders: payments.listProviders(cfg.paymentSettings).map(({ key, label, description, live }) => ({ key, label, description, live }))
   });
-}));
-
-// Site chat bubble. The catalogue is the same Supabase data the storefront renders,
-// cached for a minute so a conversation does not re-read it on every message.
-let chatCache = { at: 0, products: [] };
-async function chatProducts() {
-  if (Date.now() - chatCache.at < 60 * 1000 && chatCache.products.length) return chatCache.products;
-  const products = await db.listProducts({ activeOnly: true });
-  chatCache = { at: Date.now(), products };
-  return products;
-}
-const chatLimit = () => SEC.rateLimit({ max: 25, windowMs: 10 * 60 * 1000, message: 'That is a lot of messages. WhatsApp us on 071 662 3565 and we will pick it up there.' });
-app.post('/api/chat', chatLimit(), asyncRoute(async (req, res) => {
-  const products = await chatProducts();
-  await CHAT.handleChat(req, res, products);
 }));
 
 app.get('/api/products', asyncRoute(async (req, res) => {

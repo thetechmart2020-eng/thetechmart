@@ -1,11 +1,12 @@
 {
   "name": "thetechmart",
   "version": "1.0.0",
-  "description": "TheTechMart — phone marketplace with negotiation, sell & trade-in",
+  "description": "TheTechMart \u2014 phone marketplace with negotiation, sell & trade-in",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:tumi": "node tests/tumi-tests.js"
   },
   "keywords": [],
   "author": "",

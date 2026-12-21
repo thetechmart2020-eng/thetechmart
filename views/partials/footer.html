@@ -30,17 +30,17 @@
   </div>
 </footer>
 
-<!-- TheTechMart assistant: the site chat bubble. Rules and storage live in lib/chat.js. -->
+<!-- Tumi, the TheTechMart assistant. Words live in /js/tumi-content.js, behaviour in /js/tumi-engine.js. -->
 <link rel="stylesheet" href="/css/chat-widget.css">
-<div class="ttm-chat" id="ttmChat" data-open="false" data-wa="27716623565"
-     data-chips="Find a phone|Sell or trade in|Delivery, warranty and payment|Talk to a person">
+<div class="ttm-chat" id="ttmChat" data-open="false">
   <div class="ttm-chat__panel" role="dialog" aria-label="Tumi, TheTechMart assistant">
     <header class="ttm-chat__head">
       <div class="ttm-chat__id">
         <span class="ttm-chat__avatar" aria-hidden="true"></span>
-        <div><strong>Tumi</strong><span>TheTechMart assistant</span></div>
+        <div><strong>Tumi</strong><span>TheTechMart</span></div>
       </div>
       <div class="ttm-chat__head-actions">
+        <button type="button" class="ttm-chat__start" data-ttm-start aria-label="Start over" title="Start over">&#8634;</button>
         <button type="button" class="ttm-chat__human" data-ttm-human>Talk to a person</button>
         <button type="button" class="ttm-chat__close" data-ttm-close aria-label="Close chat">&times;</button>
       </div>
@@ -57,5 +57,5 @@
     <span class="ttm-chat__dot" aria-hidden="true"></span>
   </button>
 </div>
-<script src="/js/chat-widget.js" defer></script>
+<script type="module" src="/js/tumi-widget.js"></script>
 
